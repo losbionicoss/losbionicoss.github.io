@@ -523,6 +523,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     botonMasVentas.classList.toggle('oculto', restantes <= 0);
     botonMasVentas.textContent = `Mostrar más (${Math.max(restantes, 0)} restantes)`;
 
+    const cajaAbiertaReg = await EditarVenta.cajaAbierta();
     for (const venta of ventasPeriodo.slice(0, limiteVentasTabla)) {
       const nombreCajero = await obtenerNombreCajero(venta.usuarioId);
       const fechaFormateada = new Date(venta.fecha).toLocaleString('es-GT', {
@@ -550,11 +551,12 @@ document.addEventListener('DOMContentLoaded', async () => {
         const tituloTexto = `Cancelada por ${venta.canceladaPor || 'desconocido'}${motivoTexto}`;
         celdaAccion = `<span class="etiqueta-venta-cancelada" title="${escaparHtml(tituloTexto)}">Cancelada</span>`;
       } else {
-        celdaAccion = `<button type="button" class="boton-cancelar-venta" data-venta-id="${venta.id}">🗑️ Cancelar</button>`;
+        const puedeEditar = cajaAbiertaReg && venta.cajaId === cajaAbiertaReg.id;
+        celdaAccion = `${puedeEditar ? '<button type="button" class="boton-editar-venta">✏️ Editar</button> ' : ''}<button type="button" class="boton-cancelar-venta" data-venta-id="${venta.id}">🗑️ Cancelar</button>`;
       }
 
       fila.innerHTML = `
-        <td>${venta.numeroRecibo}</td>
+        <td>${venta.numeroRecibo}${venta.editada ? ' <span class="etiqueta-venta-editada" title="Venta editada">Editada</span>' : ''}</td>
         <td>${fechaFormateada}</td>
         <td>${escaparHtml(nombreCajero)}</td>
         <td>${etiquetaMetodo}${detallePagoHtml(venta)}</td>
@@ -568,6 +570,8 @@ document.addEventListener('DOMContentLoaded', async () => {
       if (!venta.cancelada) {
         const boton = fila.querySelector('.boton-cancelar-venta');
         boton.addEventListener('click', () => cancelarVenta(venta));
+        const botonEditar = fila.querySelector('.boton-editar-venta');
+        if (botonEditar) botonEditar.addEventListener('click', () => EditarVenta.abrir(venta, { onGuardado: async (v) => { const i = todasLasVentas.findIndex((x) => x.id === v.id); if (i !== -1) todasLasVentas[i] = v; ventasActivas = todasLasVentas.filter((x) => !x.cancelada); actualizarTarjetasResumen(); actualizarResumenMetodosPago(); await renderizarTabla(); } }));
       }
 
       const botonRecibo = fila.querySelector('.boton-reimprimir-recibo');

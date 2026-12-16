@@ -264,6 +264,41 @@ const DB = {
     });
   },
 
+  // Guarda una venta editada y reemplaza sus líneas de detalle en UNA sola
+  // transacción: o se guarda todo o no se guarda nada. Los datos deben venir
+  // listos (sin await dentro, o la transacción se cierra sola).
+  guardarVentaEditada(venta, lineasDetalle) {
+    return abrirDB().then((db) => {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction([STORES.VENTAS, STORES.DETALLE_VENTA], 'readwrite');
+        let causa = null;
+        tx.oncomplete = () => resolve();
+        tx.onerror = (evento) => {
+          causa = evento.target && evento.target.error;
+        };
+        tx.onabort = () => reject(causa || tx.error || new Error('La transacción fue cancelada.'));
+        try {
+          const detalle = tx.objectStore(STORES.DETALLE_VENTA);
+          const indice = detalle.index('ventaId');
+          const cursor = indice.openKeyCursor(IDBKeyRange.only(venta.id));
+          cursor.onsuccess = () => {
+            const c = cursor.result;
+            if (c) {
+              detalle.delete(c.primaryKey);
+              c.continue();
+              return;
+            }
+            for (const linea of lineasDetalle) detalle.add({ ...linea, ventaId: venta.id });
+            tx.objectStore(STORES.VENTAS).put(venta);
+          };
+        } catch (err) {
+          causa = err;
+          try { tx.abort(); } catch (e) { reject(err); }
+        }
+      });
+    });
+  },
+
   contar(storeName) {
     return abrirDB().then((db) => {
       const tx = db.transaction(storeName, 'readonly');

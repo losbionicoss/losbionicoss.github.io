@@ -1,4 +1,4 @@
-const CACHE_NAME = 'los-bionicos-v47';
+const CACHE_NAME = 'los-bionicos-v48';
 
 const ARCHIVOS_ESTATICOS = [
   './',
@@ -13,6 +13,7 @@ const ARCHIVOS_ESTATICOS = [
   './js/inicio.js',
   './js/productos.js',
   './js/impresora-ble.js',
+  './js/editar-venta.js',
   './js/aviso-respaldo.js',
   './js/venta.js',
   './js/reportes.js',

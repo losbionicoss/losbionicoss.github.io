@@ -268,8 +268,8 @@ const ImpresoraBLE = (() => {
   async function imprimir(ventaOPromesa) {
     const conexion = conectar();
     const [venta] = await Promise.all([ventaOPromesa, conexion]);
-    // 1.º recibo para el cliente, 2.º ticket para la cocina.
-    await enviar(unir(construirRecibo(venta), construirTicketCocina(venta)));
+    // Solo el recibo del cliente (el ticket de cocina ya no se imprime).
+    await enviar(construirRecibo(venta));
   }
 
   // Parte un texto en líneas de máximo `max` caracteres (para el recibo en imagen).

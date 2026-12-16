@@ -52,6 +52,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   const reciboCanvas = document.getElementById('recibo-canvas');
   const botonCompartirRecibo = document.getElementById('boton-compartir-recibo');
   const botonImprimirDirecto = document.getElementById('boton-imprimir-directo');
+  document.getElementById('boton-editar-ventas').addEventListener('click', () => EditarVenta.abrirLista());
   const botonNuevaVenta = document.getElementById('boton-nueva-venta');
   const enlaceDescargaRecibo = document.getElementById('enlace-descarga-recibo');
   let ultimaVentaParaRecibo = null;

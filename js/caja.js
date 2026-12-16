@@ -572,14 +572,14 @@ document.addEventListener('DOMContentLoaded', async () => {
         : '';
 
       fila.innerHTML = `
-        <td>${escaparHtml(venta.numeroRecibo || '-')} ${etiquetaCancelada}</td>
+        <td>${escaparHtml(venta.numeroRecibo || '-')} ${etiquetaCancelada}${venta.editada ? ' <span class="etiqueta-venta-editada" title="Venta editada">Editada</span>' : ''}</td>
         <td>${new Date(venta.fecha).toLocaleTimeString('es-GT', { hour: '2-digit', minute: '2-digit' })}</td>
         <td>${metodo}${detallePagoHtml(venta)}</td>
         <td>${tipoVenta}</td>
         <td>${venta.clienteNombre ? escaparHtml(venta.clienteNombre) : '-'}</td>
         <td>${nombresPorId.has(venta.usuarioId) ? escaparHtml(nombresPorId.get(venta.usuarioId)) : '-'}</td>
         <td>${formatearMoneda(venta.total || 0)}</td>
-        <td>${venta.cancelada ? '' : '<button type="button" class="boton-reimprimir-recibo">🖨️ Reimprimir</button>'}</td>
+        <td>${venta.cancelada ? '' : '<button type="button" class="boton-reimprimir-recibo">🖨️ Reimprimir</button>'}${!venta.cancelada && !caja.cerrada ? ' <button type="button" class="boton-editar-venta">✏️ Editar</button>' : ''}</td>
       `;
 
       const botonReimprimir = fila.querySelector('.boton-reimprimir-recibo');
@@ -587,6 +587,8 @@ document.addEventListener('DOMContentLoaded', async () => {
         const nombreCajero = nombresPorId.has(venta.usuarioId) ? nombresPorId.get(venta.usuarioId) : '';
         botonReimprimir.addEventListener('click', () => reimprimirVenta(venta, nombreCajero, botonReimprimir));
       }
+      const botonEditar = fila.querySelector('.boton-editar-venta');
+      if (botonEditar) botonEditar.addEventListener('click', () => EditarVenta.abrir(venta, { onGuardado: () => cargarEstadoCaja() }));
       cuerpoTabla.appendChild(fila);
     }
   }
